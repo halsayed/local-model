@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Token · Local models{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Token</h1>
+      <p class="lede">A Hugging Face token is only needed for gated repositories. The catalog itself stays open on your network.</p>
+    </div>
+  </div>
+  {% if form_error %}
+    <p class="notice error">{{ form_error }}</p>
+  {% elif saved %}
+    <p class="notice">Token saved on this server. It is not shown again.</p>
+  {% elif cleared %}
+    <p class="notice">Saved token removed. Downloads will use the environment token if one is set.</p>
+  {% endif %}
+  <p class="status">
+    {% if source == "file" %}
+      A token is saved on this server and overrides the environment.
+    {% elif source == "env" %}
+      Using the token from the server environment.
+    {% else %}
+      No token is configured. Public models can still be downloaded.
+    {% endif %}
+  </p>
+  <form class="stack" method="post" action="/settings">
+    <label for="token">Hugging Face token</label>
+    <input id="token" name="token" type="password" autocomplete="off" placeholder="hf_...">
+    <button type="submit">Save token</button>
+  </form>
+  {% if source == "file" %}
+    <form method="post" action="/settings">
+      <input type="hidden" name="clear" value="1">
+      <button type="submit" class="ghost">Remove saved token</button>
+    </form>
+  {% endif %}
+{% endblock %}

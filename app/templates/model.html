@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.model.repo_id }} · Local models{% endblock %}
+{% block content %}
+  <p class="crumb"><a href="/">Catalog</a> / {{ entry.model.org }}</p>
+  <div class="page-head">
+    <div>
+      <h1>{{ entry.model.name }}</h1>
+      <p class="lede">{{ entry.model.total_size | human_size }} · {{ entry.model.file_count }} files{% if entry.model.updated %} · updated {{ entry.model.updated | format_date }}{% endif %}</p>
+    </div>
+  </div>
+  {% if rows %}
+    <dl class="features">
+      {% for label, value in rows %}
+        <div>
+          <dt>{{ label }}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+  {% endif %}
+  <article class="readme">
+    {% if entry.readme_html %}
+      {{ entry.readme_html | safe }}
+    {% else %}
+      <p>This repository has no README.md in storage.</p>
+    {% endif %}
+  </article>
+  <section class="files">
+    <h2>Files</h2>
+    <table>
+      <thead>
+        <tr><th>Path</th><th>Size</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for file in files %}
+          <tr>
+            <td><code>{{ file.path }}</code></td>
+            <td>{{ file.size | human_size }}</td>
+            <td><a href="{{ file.url }}">Download</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

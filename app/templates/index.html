@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Catalog · Local models{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Catalog</h1>
+      <p class="lede">Models stored in the bucket, read from each repo’s <code>README.md</code> and <code>config.json</code>.</p>
+    </div>
+    <a class="button" href="/download">Download a model</a>
+  </div>
+  {% if error %}
+    <p class="notice error">{{ error }}</p>
+  {% elif not groups %}
+    <p class="notice">No models are stored yet. Download one from Hugging Face to add it here.</p>
+  {% else %}
+    {% for org, entries in groups %}
+      <section class="org">
+        <h2>{{ org }}</h2>
+        <div class="grid">
+          {% for entry in entries %}
+            <a class="card" href="/models/{{ entry.model.org | urlencode }}/{{ entry.model.name | urlencode }}">
+              <h3>{{ entry.model.name }}</h3>
+              <ul class="meta">
+                {% if entry.features.pipeline %}<li>{{ entry.features.pipeline }}</li>{% endif %}
+                {% if entry.features.model_type %}<li>{{ entry.features.model_type }}</li>{% endif %}
+                {% if entry.features.architecture_label %}<li>{{ entry.features.architecture_label }}</li>{% endif %}
+                {% if entry.features.quantization %}<li>{{ entry.features.quantization }}</li>{% endif %}
+              </ul>
+              <p class="size">{{ entry.model.total_size | human_size }} · {{ entry.model.file_count }} files{% if entry.model.updated %} · {{ entry.model.updated | format_date }}{% endif %}</p>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

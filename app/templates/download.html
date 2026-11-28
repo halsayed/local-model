@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Download · Local models{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Download</h1>
+      <p class="lede">Fetch a Hugging Face repository and store it in the bucket under the same <code>org/name</code> path.</p>
+    </div>
+  </div>
+  {% if form_error %}
+    <p class="notice error">{{ form_error }}</p>
+  {% endif %}
+  {% if job.state != "idle" %}
+    <section class="job" data-state="{{ job.state }}">
+      <h2>{{ job.repo_id }}</h2>
+      <p class="status">{{ job.state }}{% if job.revision %} · {{ job.revision }}{% endif %}</p>
+      {% if job.files_total %}
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ job.percent }}">
+          <span style="width: {{ job.percent }}%"></span>
+        </div>
+        <p class="progress" id="progress-label">{{ job.files_done }} / {{ job.files_total }} files{% if job.current_file %} · {{ job.current_file }}{% endif %}</p>
+      {% elif job.current_file %}
+        <p class="progress" id="progress-label">{{ job.current_file }}</p>
+      {% else %}
+        <p class="progress" id="progress-label">{{ job.message or "" }}</p>
+      {% endif %}
+      {% if job.message and job.state != "running" %}
+        <p class="notice {% if job.state == 'error' %}error{% endif %}">{{ job.message }}</p>
+      {% endif %}
+      {% if job.state == "done" %}
+        {% set parts = job.repo_id.split("/") %}
+        <p><a href="/models/{{ parts[0] | urlencode }}/{{ parts[1] | urlencode }}">Open {{ job.repo_id }}</a></p>
+      {% endif %}
+      {% if job.error_kind == "gated" %}
+        <p><a href="/settings">Add a Hugging Face token</a></p>
+      {% endif %}
+      {% if job.state == "running" %}
+        <form method="post" action="/download/cancel">
+          <button type="submit" class="ghost">Cancel after the current file</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+  <form class="stack" method="post" action="/download">
+    <label for="repo_id">Repository</label>
+    <input id="repo_id" name="repo_id" required value="{{ repo_id or '' }}" placeholder="meta-llama/Llama-Guard-3-1B-INT4" autocomplete="off">
+    <p class="hint">Gated example: <button type="button" class="link" id="use-example">meta-llama/Llama-Guard-3-1B-INT4</button></p>
+    <label for="revision">Revision</label>
+    <input id="revision" name="revision" value="{{ revision or '' }}" placeholder="main" autocomplete="off">
+    <label for="token">Token for this download</label>
+    <input id="token" name="token" type="password" autocomplete="off" placeholder="Leave blank to use the saved token">
+    <button type="submit" {% if job.state == "running" %}disabled{% endif %}>Start download</button>
+  </form>
+  <script>
+    const example = document.getElementById("use-example");
+    const repo = document.getElementById("repo_id");
+    if (example && repo) {
+      example.addEventListener("click", () => {
+        repo.value = "meta-llama/Llama-Guard-3-1B-INT4";
+        repo.focus();
+      });
+    }
+    const jobState = {{ job.state | tojson }};
+    if (jobState === "running") {
+      const label = document.getElementById("progress-label");
+      const bar = document.querySelector(".bar span");
+      const meter = document.querySelector(".bar");
+      async function poll() {
+        const response = await fetch("/api/jobs/current");
+        const job = await response.json();
+        if (job.state !== "running") {
+          location.reload();
+          return;
+        }
+        if (label) {
+          const file = job.current_file ? " · " + job.current_file : "";
+          label.textContent = (job.files_done || 0) + " / " + (job.files_total || 0) + " files" + file;
+        }
+        if (bar && meter) {
+          const percent = job.percent || 0;
+          bar.style.width = percent + "%";
+          meter.setAttribute("aria-valuenow", String(percent));
+        }
+        setTimeout(poll, 1000);
+      }
+      poll();
+    }
+  </script>
+{% endblock %}

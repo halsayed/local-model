@@ -1,0 +1,13 @@
+services:
+  catalog:
+    build: .
+    image: aksiio/local-model:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
