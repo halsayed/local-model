@@ -1,8 +1,11 @@
 import unittest
 
+import os
+
 from app.cards import parse_features, render_readme
 from app.download import parse_repo_id, parse_revision
 from app.format import scrub
+from app.storage import model_url
 
 
 README = """---
@@ -82,6 +85,26 @@ class CardTests(unittest.TestCase):
 
     def test_scrub_hides_tokens(self):
         self.assertNotIn("hf_abc1234567890", scrub("bad hf_abc1234567890 token"))
+
+    def test_model_url_includes_endpoint_bucket_org_and_name(self):
+        previous_endpoint = os.environ.get("AWS_ENDPOINT_URL")
+        previous_bucket = os.environ.get("S3_BUCKET_NAME")
+        os.environ["AWS_ENDPOINT_URL"] = "https://s3.example.test/"
+        os.environ["S3_BUCKET_NAME"] = "hf-models"
+        try:
+            self.assertEqual(
+                model_url("Qwen", "Qwen2.5-VL-7B-Instruct"),
+                "https://s3.example.test/hf-models/Qwen/Qwen2.5-VL-7B-Instruct",
+            )
+        finally:
+            if previous_endpoint is None:
+                os.environ.pop("AWS_ENDPOINT_URL", None)
+            else:
+                os.environ["AWS_ENDPOINT_URL"] = previous_endpoint
+            if previous_bucket is None:
+                os.environ.pop("S3_BUCKET_NAME", None)
+            else:
+                os.environ["S3_BUCKET_NAME"] = previous_bucket
 
 
 if __name__ == "__main__":

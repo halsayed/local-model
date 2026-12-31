@@ -85,6 +85,7 @@ def model_page(request: Request, org: str, name: str):
         entry=entry,
         rows=detail_rows(entry.features),
         files=files,
+        s3_url=storage.model_url(entry.model.org, entry.model.name),
     )
 
 

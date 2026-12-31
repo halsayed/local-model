@@ -42,6 +42,14 @@ def bucket() -> str:
     return os.environ["S3_BUCKET_NAME"]
 
 
+def endpoint() -> str:
+    return os.environ["AWS_ENDPOINT_URL"].rstrip("/")
+
+
+def model_url(org: str, name: str) -> str:
+    return f"{endpoint()}/{bucket()}/{org}/{name}"
+
+
 def s3():
     global _client
     with _client_lock:
