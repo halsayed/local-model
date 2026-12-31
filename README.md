@@ -22,6 +22,8 @@ The S3 client uses path-style addressing so it works with custom endpoints.
 
 ## What the model page shows
 
+The model page also shows the full S3 URL for that repository (`{endpoint}/{bucket}/{org}/{name}`) with a copy button.
+
 The feature panel is filled from two places:
 
 - YAML front matter in `README.md`: pipeline, library, license, tags, languages, and base model

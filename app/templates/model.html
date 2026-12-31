@@ -6,6 +6,10 @@
     <div>
       <h1>{{ entry.model.name }}</h1>
       <p class="lede">{{ entry.model.total_size | human_size }} · {{ entry.model.file_count }} files{% if entry.model.updated %} · updated {{ entry.model.updated | format_date }}{% endif %}</p>
+      <div class="s3-url">
+        <button type="button" class="copy-s3" data-url="{{ s3_url }}">Copy S3 URL</button>
+        <code class="s3-url-value">{{ s3_url }}</code>
+      </div>
     </div>
   </div>
   {% if rows %}
@@ -42,4 +46,31 @@
       </tbody>
     </table>
   </section>
+  <script>
+    const copyButton = document.querySelector(".copy-s3");
+    if (copyButton) {
+      const original = copyButton.textContent;
+      copyButton.addEventListener("click", async () => {
+        const url = copyButton.dataset.url || "";
+        try {
+          await navigator.clipboard.writeText(url);
+          copyButton.textContent = "Copied";
+        } catch {
+          const field = document.createElement("textarea");
+          field.value = url;
+          field.setAttribute("readonly", "");
+          field.style.position = "absolute";
+          field.style.left = "-9999px";
+          document.body.appendChild(field);
+          field.select();
+          document.execCommand("copy");
+          field.remove();
+          copyButton.textContent = "Copied";
+        }
+        setTimeout(() => {
+          copyButton.textContent = original;
+        }, 1600);
+      });
+    }
+  </script>
 {% endblock %}
